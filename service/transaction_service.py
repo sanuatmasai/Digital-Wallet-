@@ -2,7 +2,7 @@ from http.client import HTTPException
 
 from custom_exception import CustomException
 from model import Transaction
-from schema.wallet_schema import TransactionCreate
+from schema.wallet_schema import TransactionCreate, TransactionResponse
 from service.user_service import get_user_by_id
 
 
@@ -31,3 +31,11 @@ def create_new_transaction(transaction: TransactionCreate, db):
         db.rollback()
         raise HTTPException(status_code=400, detail="something went wrong")
     return transaction
+
+def get_transaction_by_id(transaction_id: int, db):
+    transaction_in_db = db.query(Transaction).filter(Transaction.id == transaction_id).first()
+    if not transaction_in_db:
+        raise CustomException("Transaction not found")
+
+    transaction_response = TransactionResponse.from_orm(transaction_in_db)
+    return transaction_response
